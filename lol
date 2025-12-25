@@ -1,57 +1,64 @@
 import sys
-from PySide6.QtWidgets import QApplication, QWidget, QMessageBox, QVBoxLayout, QLineEdit, QPushButton, QLabel
+from PySide6.QtWidgets import (QApplication, QWidget, QMessageBox,
+                              QVBoxLayout, QLabel, QLineEdit,
+                              QPushButton, QGridLayout)
 
-class Autoriz(QWidget):
-    def __init__(self, parent=None):
-        super().__init__(parent)
-        self.setWindowTitle("Авторизация")
-        self.setFixedSize(300, 200)
-
-        layout = QVBoxLayout(self)
-
-        layout.addWidget(QLabel("<h3>Вход в систему</h3>"))
-
-        layout.addWidget(QLabel("Логин:"))
-        self.log_input = QLineEdit()
-        self.log_input.setPlaceholderText("Введите логин")
-        layout.addWidget(self.log_input)
-
-        layout.addWidget(QLabel("Пароль:"))
-        self.pas_input = QLineEdit()
-        self.pas_input.setPlaceholderText("Введите пароль")
-        self.pas_input.setEchoMode(QLineEdit.Password)
-        layout.addWidget(self.pas_input)
-
-        self.input_btn = QPushButton("Войти")
-        self.input_btn.clicked.connect(self.clicked_input)
-        layout.addWidget(self.input_btn)
-
-    def clicked_input(self):
-        if self.log_input.text() == "" or self.pas_input.text() == "":
-            QMessageBox.warning(self, "Warning", "Пустое поле", QMessageBox.Ok)
-        else:
-            if self.log_input.text() == "123" and self.pas_input.text() == "123":
-                self.open_main_window()
-            else:
-                QMessageBox.warning(self, "Warning", "Неверный логин или пароль", QMessageBox.Ok)
-
-    def open_main_window(self):
-        self.main_window = Widget()
-        self.main_window.show()
-        self.close()
-
-class Widget(QWidget):
-    def __init__(self, parent=None):
-        super().__init__(parent)
-        self.setWindowTitle("Главное окно")
+class LoginWindow(QWidget):
+    def __init__(self):
+        super().__init__()
+        self.setWindowTitle("авторизация")
         self.setFixedSize(400, 300)
-
         layout = QVBoxLayout(self)
-        layout.addWidget(QLabel("<h2>Добро пожаловать!</h2>"))
-        layout.addWidget(QLabel("Вы успешно вошли в систему."))
+        layout.addWidget(QLabel("<h2>авторизация</h2>"))
+        layout.addWidget(QLabel("логин:"))
+        self.log_input = QLineEdit()
+        self.log_input.setPlaceholderText("введите логин")
+        layout.addWidget(self.log_input)
+        layout.addWidget(QLabel("пароль:"))
+        self.pass_input = QLineEdit()
+        self.pass_input.setPlaceholderText("введите пароль")
+        self.pass_input.setEchoMode(QLineEdit.Password)
+        layout.addWidget(self.pass_input)
+        self.login_btn = QPushButton("войти")
+        self.login_btn.clicked.connect(self.check_login)
+        layout.addWidget(self.login_btn)
+    def check_login(self):
+        if self.log_input.text() == "123" and self.pass_input.text() == "123":
+            self.close()
+            main_window = MainWindow()
+            main_window.show()
+        else:
+            QMessageBox.warning(self, "ошибка", "неверный логин/пароль")
+
+class MainWindow(QWidget):
+    def __init__(self):
+        super().__init__()
+        self.setWindowTitle("chill coffe")
+        self.setGeometry(100, 100, 800, 600)
+        layout = QVBoxLayout(self)
+        layout.addWidget(QLabel("<h1>товары</h1>"))
+
+        grid = QGridLayout()
+
+        for i in range(6):
+            product_widget = QWidget()
+            product_layout = QVBoxLayout(product_widget)
+            product_layout.addWidget(QLabel(f"<b>товар {i+1}</b>"))
+            product_layout.addWidget(QLabel(f"цена: {(i+1)*100} руб."))
+            product_layout.addWidget(QLabel(f"вес: {i+1}00 г"))
+            product_layout.addWidget(QLabel("вкусно"))
+            buy_btn = QPushButton("Купить")
+            buy_btn.clicked.connect(lambda checked, num=i+1: self.buy_product(num))
+            product_layout.addWidget(buy_btn)
+            row = i // 3
+            col = i % 3
+            grid.addWidget(product_widget, row, col)
+        layout.addLayout(grid)
+    def buy_product(self, product_num):
+        QMessageBox.information(self, "покупка", f"Товар {product_num} добавлен в корзину!")
 
 if __name__ == "__main__":
     app = QApplication(sys.argv)
-    widget = Autoriz()
-    widget.show()
+    window = LoginWindow()
+    window.show()
     sys.exit(app.exec())
